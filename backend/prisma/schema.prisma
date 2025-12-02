@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id         Int           @id @default(autoincrement())
+  name       String
+  email      String        @unique
+  password   String
+  hostel     String
+  year       Int
+  department String
+  createdAt  DateTime      @default(now())
+  attendance Attendance[]
+  ratings    DishRating[]
+}
+
+model AdminUser {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Attendance {
+  id         Int      @id @default(autoincrement())
+  student    Student  @relation(fields: [studentId], references: [id])
+  studentId  Int
+  date       DateTime
+  breakfast  Boolean  @default(false)
+  lunch      Boolean  @default(false)
+  dinner     Boolean  @default(false)
+  @@unique([studentId, date])
+  @@index([date])
+}
+
+// Removed enum for SQLite compatibility
+
+model Menu {
+  id        Int       @id @default(autoincrement())
+  date      DateTime
+  mealType  String
+  dishName  String
+  ratings   DishRating[]
+  @@unique([date, mealType])
+  @@index([date])
+}
+
+model DishRating {
+  id         Int     @id @default(autoincrement())
+  student    Student @relation(fields: [studentId], references: [id])
+  studentId  Int
+  menu       Menu    @relation(fields: [menuId], references: [id])
+  menuId     Int
+  rating     Int
+  wantAgain  Boolean @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Waste {
+  id             Int       @id @default(autoincrement())
+  date           DateTime
+  mealType       String
+  wasteAmountKg  Float
+  dishName       String
+  imageUrl       String?
+  createdAt      DateTime  @default(now())
+  @@index([date])
+}
